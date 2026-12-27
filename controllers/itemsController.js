@@ -1,4 +1,17 @@
-
+let items = [
+    {
+        id: 1,
+        title: "My first note",
+        type: "note",
+        content: "Learning Node.js"
+    },
+    {
+        id: 2,
+        title: "Google",
+        type: "link",
+        content: "https://www.google.com"
+    }
+];
 
 
 const validateItem = (body) => {

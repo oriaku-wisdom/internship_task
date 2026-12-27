@@ -50,3 +50,9 @@ API with ENDPOINT: /allitems and METHOD: GET was called at: 12/27/2026, 7:28:23 
 API with ENDPOINT: /item and METHOD: POST was called at: 12/27/2026, 7:28:31 PM
 API with ENDPOINT: /allitems and METHOD: GET was called at: 12/27/2026, 7:28:39 PM
 API with ENDPOINT: /allitems?type=note and METHOD: GET was called at: 12/27/2026, 7:30:57 PM
+API with ENDPOINT: /allitems?type=note and METHOD: GET was called at: 12/27/2026, 8:19:48 PM
+API with ENDPOINT: /allitems?type=note and METHOD: GET was called at: 12/27/2026, 8:19:51 PM
+API with ENDPOINT: /allitem?type=note and METHOD: GET was called at: 12/27/2026, 8:20:11 PM
+API with ENDPOINT: /allitems?type=note and METHOD: GET was called at: 12/27/2026, 8:20:51 PM
+API with ENDPOINT: /item and METHOD: POST was called at: 12/27/2026, 8:21:20 PM
+API with ENDPOINT: /item and METHOD: POST was called at: 12/27/2026, 8:21:29 PM
