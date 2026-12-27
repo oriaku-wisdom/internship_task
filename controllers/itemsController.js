@@ -39,6 +39,9 @@ const validateItem = (body) => {
 };
 
 
+
+
+
 exports.getAllItems = (req, res) => {
     let result = items;
 
@@ -50,19 +53,39 @@ exports.getAllItems = (req, res) => {
 };
 
 
+
+
+
+
+
+
+
 exports.getOneItem = (req, res) => {
     const id = Number(req.params.id);
 
     const item = items.find(item => item.id === id);
 
+   
+   
     if (!item) {
+       
         return res.status(404).json({
             message: "Item not found"
         });
+   
     }
 
+   
     res.status(200).json(item);
 };
+
+
+
+
+
+
+
+
 
 
 exports.createItem = (req, res) => {
