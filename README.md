@@ -1,21 +1,23 @@
-This is a simple RESTful API built with Node.js and Express.js as part of my Week 1 SkillMe internship task.
+# CloudVault API
 
-Technologies
+A RESTful API built with Node.js and Express for managing personal notes and links.
 
-- Node.js
-- Express.js
-- JavaScript
+## Features
+ **Full CRUD Operations:** Create, read, update, and delete notes and links.
+ **Persistent Storage:** Saves items to `data.json` using `fs/promises` so data survives server restarts.
+ **Search & Filtering:** Filter items by `search` (`?search=note`) or search titles (`?type=keyword`).
+ **Pagination:** Paginate results using `?page=1&limit=10`.
+ **Validation & Error Handling:** Input validation middleware, request logger, and centralized `500` error handling.
 
-Features
+## Setup & Run
+1. Install dependencies:
+   bash
+   npm install
+   
+2. Start the server:
+   bash
+   node server.js
+   
+   The API runs on `http://localhost:3001`.
 
- Get all vault items (notes and links).
- Get a single item by ID.
- Filter items by type (note or link).
- Handle 404 errors for unavailable items.
 
-Author
-ORIAKU WISDOM
-
-Oriaku Wisdom
-
-Built with Node.js and Express.js.
