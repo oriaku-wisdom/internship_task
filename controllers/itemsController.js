@@ -1,18 +1,16 @@
-let items = [
-    {
-        id: 1,
-        title: "My first note",
-        type: "note",
-        content: "Learning Node.js"
-    },
-    {
-        id: 2,
-        title: "Google",
-        type: "link",
-        content: "https://www.google.com"
-    }
-];
+const fs = require("fs/promises");
+const path = require("path");
 
+const dataPath = path.join(__dirname, "../data.json");
+
+const readItems = async () => {
+    const data = await fs.readFile(dataPath, "utf-8");
+    return JSON.parse(data);
+};
+
+const writeItems = async (items) => {
+    await fs.writeFile(dataPath, JSON.stringify(items, null, 2));
+};
 
 const validateItem = (body) => {
     const { title, type, content } = body;
@@ -38,123 +36,134 @@ const validateItem = (body) => {
     return null;
 };
 
+exports.getAllItems = async (req, res, next) => {
+    try {
+        let result = await readItems();
 
+        if (req.query.type) {
+            result = result.filter(item => item.type === req.query.type);
+        }
 
+        if (req.query.search) {
+            const term = req.query.search.toLowerCase();
+            result = result.filter(item => item.title.toLowerCase().includes(term));
+        }
 
+        const page = Math.max(1, parseInt(req.query.page) || 1);
+        const limit = Math.min(50, Math.max(1, parseInt(req.query.limit) || 10));
+        const total = result.length;
+        const offset = (page - 1) * limit;
+        const items = result.slice(offset, offset + limit);
 
-exports.getAllItems = (req, res) => {
-    let result = items;
-
-    if (req.query.type) {
-        result = items.filter(item => item.type === req.query.type);
-    }
-
-    res.status(200).json(result);
-};
-
-
-
-
-
-
-
-
-
-exports.getOneItem = (req, res) => {
-    const id = Number(req.params.id);
-
-    const item = items.find(item => item.id === id);
-
-   
-   
-    if (!item) {
-       
-        return res.status(404).json({
-            message: "Item not found"
+        res.status(200).json({
+            page,
+            limit,
+            total,
+            items
         });
-   
+    } catch (err) {
+        next(err);
     }
-
-   
-    res.status(200).json(item);
 };
 
+exports.getOneItem = async (req, res, next) => {
+    try {
+        const items = await readItems();
+        const id = Number(req.params.id);
+        const item = items.find(item => item.id === id);
 
+        if (!item) {
+            return res.status(404).json({
+                message: "Item not found"
+            });
+        }
 
-
-
-
-
-
-
-
-exports.createItem = (req, res) => {
-    const error = validateItem(req.body);
-
-    if (error) {
-        return res.status(400).json({ message: error });
+        res.status(200).json(item);
+    } catch (err) {
+        next(err);
     }
-
-    const newItem = {
-        id: items.length > 0
-            ? Math.max(...items.map(item => item.id)) + 1
-            : 1,
-        title: req.body.title.trim(),
-        type: req.body.type,
-        content: req.body.content || ""
-    };
-
-    items.push(newItem);
-
-    res.status(201).json({
-        message: "Item created successfully",
-        item: newItem
-    });
 };
 
+exports.createItem = async (req, res, next) => {
+    try {
+        const error = validateItem(req.body);
 
+        if (error) {
+            return res.status(400).json({ message: error });
+        }
 
+        const items = await readItems();
 
+        const newItem = {
+            id: items.length > 0
+                ? Math.max(...items.map(item => item.id)) + 1
+                : 1,
+            title: req.body.title.trim(),
+            type: req.body.type,
+            content: req.body.content || ""
+        };
 
-exports.updateItem = (req, res) => {
-    const id = Number(req.params.id);
+        items.push(newItem);
+        await writeItems(items);
 
-    const item = items.find(item => item.id === id);
-
-    if (!item) {
-        return res.status(404).json({ message: "Item not found" });
+        res.status(201).json({
+            message: "Item created successfully",
+            item: newItem
+        });
+    } catch (err) {
+        next(err);
     }
-
-    const error = validateItem(req.body);
-
-    if (error) {
-        return res.status(400).json({ message: error });
-    }
-
-    item.title = req.body.title.trim();
-    item.type = req.body.type;
-    item.content = req.body.content || "";
-
-    res.status(200).json({
-        message: "Item updated successfully",
-        item
-    });
 };
 
+exports.updateItem = async (req, res, next) => {
+    try {
+        const items = await readItems();
+        const id = Number(req.params.id);
+        const item = items.find(item => item.id === id);
 
-exports.deleteItem = (req, res) => {
-    const id = Number(req.params.id);
+        if (!item) {
+            return res.status(404).json({ message: "Item not found" });
+        }
 
-    const itemIndex = items.findIndex(item => item.id === id);
+        const error = validateItem(req.body);
 
-    if (itemIndex === -1) {
-        return res.status(404).json({ message: "Item not found" });
+        if (error) {
+            return res.status(400).json({ message: error });
+        }
+
+        item.title = req.body.title.trim();
+        item.type = req.body.type;
+        item.content = req.body.content || "";
+
+        await writeItems(items);
+
+        res.status(200).json({
+            message: "Item updated successfully",
+            item
+        });
+    } catch (err) {
+        next(err);
     }
+};
 
-    const deletedItem = items.splice(itemIndex, 1);
+exports.deleteItem = async (req, res, next) => {
+    try {
+        const items = await readItems();
+        const id = Number(req.params.id);
+        const itemIndex = items.findIndex(item => item.id === id);
 
-    res.status(200).json({
-        message: "Item deleted successfully",
-        item: deletedItem[0]
-    });
+        if (itemIndex === -1) {
+            return res.status(404).json({ message: "Item not found" });
+        }
+
+        const deletedItem = items.splice(itemIndex, 1);
+        await writeItems(items);
+
+        res.status(200).json({
+            message: "Item deleted successfully",
+            item: deletedItem[0]
+        });
+    } catch (err) {
+        next(err);
+    }
 };
